@@ -1,0 +1,39 @@
+# Suparmall static export (Next.js output: 'export') on cPanel/Apache.
+# Deployed to the domain document root (e.g. /suparmall.tupoworks.com).
+
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Legacy marketplace paths consolidated into 6 marketplaces / nested Bookings.
+  RewriteRule ^markets/food/?$ /markets/shop/ [R=301,L]
+  RewriteRule ^markets/serv/?$ /markets/services/ [R=301,L]
+  RewriteRule ^markets/health/?$ /markets/services/ [R=301,L]
+  RewriteRule ^markets/estate/?$ /markets/property/ [R=301,L]
+  RewriteRule ^markets/jobs/?$ /markets/professionals/ [R=301,L]
+  RewriteRule ^markets/book/?$ /bookings/ [R=301,L]
+
+  # Serve existing files/directories as-is.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Trailing-slash normalization for exported routes.
+  RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]+$
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.*)$ /$1/ [R=301,L]
+</IfModule>
+
+# Prefer static export entry over any leftover PHP index in the same docroot.
+<IfModule mod_dir.c>
+  DirectoryIndex index.html index.php
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/javascript .js
+  AddType text/css .css
+  AddType application/json .json .webmanifest
+  AddType image/svg+xml .svg
+</IfModule>

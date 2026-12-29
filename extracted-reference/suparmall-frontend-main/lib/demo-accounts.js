@@ -1,0 +1,61 @@
+/* Internal testing personas. One click signs you into that terminal.
+   These are prototype-only shortcuts — real accounts go through OTP + KYC. */
+export const DEMO_ACCOUNTS = [
+  {
+    id: 'admin',
+    role: 'admin',
+    name: 'Super Admin',
+    email: 'admin@suparmall.com',
+    initials: 'SA',
+    accent: 'dark',
+    terminal: 'Super Admin',
+    desc: 'Platform governance: markets, commission ledger, disputes, audit.',
+    href: '/dashboard/admin',
+  },
+  {
+    id: 'review',
+    role: 'review',
+    name: 'Marketplace Review',
+    email: 'review@suparmall.com',
+    initials: 'MR',
+    accent: 'purple',
+    terminal: 'Review queue',
+    desc: 'Approves, returns or rejects submitted listings before they go live.',
+    href: '/dashboard/review',
+  },
+  {
+    id: 'vendor',
+    role: 'vendor',
+    name: 'Provider — Highlands Roastery',
+    email: 'seller@suparmall.com',
+    initials: 'H',
+    accent: 'orange',
+    terminal: 'Provider Hub',
+    desc: 'Listings, requests, clients & CRM, wallet, packages, team, consistency.',
+    href: '/dashboard/vendor',
+  },
+  {
+    id: 'buyer',
+    role: 'buyer',
+    name: 'Buyer — Amina Wanjiru',
+    email: 'amina@example.com',
+    initials: 'A',
+    accent: 'green',
+    terminal: 'Buyer account',
+    desc: 'Orders, bookings, escrow state, wallet, reviews and guest activity.',
+    href: '/dashboard/buyer',
+  },
+  {
+    id: 'staff',
+    role: 'staff',
+    name: 'Staff — Grace W.',
+    email: 'grace@suparmall.com',
+    initials: 'G',
+    accent: 'purple',
+    terminal: 'Staff workspace',
+    desc: 'Least-privilege tasks assigned by the business owner. No payouts, no pricing.',
+    href: '/dashboard/staff',
+  },
+];
+
+export const getDemoAccount = (id) => DEMO_ACCOUNTS.find((a) => a.id === id) || null;

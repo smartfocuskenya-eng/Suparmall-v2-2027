@@ -481,3 +481,653 @@ details.disclosure > .disclosure-body { padding: 0 16px 16px; border-top: 1px so
   color: var(--brand-2);
   font-weight: 600;
 }
+
+/* ---------------------------------------------------------------- Booking Experience Styles */
+/* QR Code & Ticket Styles */
+.qr-ticket {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.qr-code-container {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.qr-code-container img {
+  width: 180px;
+  height: 180px;
+  border-radius: 8px;
+}
+
+/* Provider Card Styles */
+.provider-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.provider-header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.provider-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.provider-avatar-fallback {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.provider-info h4 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.provider-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.consistency-badges {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.consistency-badge {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.consistency-badge strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--ok);
+  margin-bottom: 2px;
+}
+
+.consistency-badge span {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* Review Styles */
+.reviews-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 15px 16px;
+  background: var(--surface);
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 8px;
+}
+
+.review-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.review-name {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.review-stars {
+  margin-left: auto;
+  color: #F59E0B;
+  font-size: 0.9rem;
+}
+
+.review-text {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.review-guest-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: var(--purple-soft);
+  color: var(--purple);
+  border-radius: 6px;
+  padding: 2px 8px;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+
+.review-rec-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-radius: 6px;
+  padding: 2px 8px;
+  text-transform: uppercase;
+}
+
+/* Booking Form Styles */
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.form-section-title {
+  font-size: 1.05rem;
+  font-weight: 680;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+
+/* Tier Selection (Events/Packages) */
+.tier-selection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.tier-option {
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface);
+}
+
+.tier-option:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.tier-option.selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.tier-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand);
+}
+
+.tier-option.selected .tier-icon {
+  background: #fff;
+}
+
+.tier-title {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 680;
+  margin-bottom: 6px;
+}
+
+.tier-description {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Price Breakdown */
+.price-breakdown-card {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 0.92rem;
+}
+
+.price-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4px 0;
+  color: var(--ink-2);
+}
+
+.price-line-label small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-top: 2px;
+}
+
+.price-total {
+  border-top: 2px solid var(--line-strong);
+  margin-top: 8px;
+  padding-top: 10px;
+  font-weight: 760;
+  font-size: 1.05rem;
+}
+
+.price-due {
+  font-weight: 720;
+  color: var(--brand-ink);
+}
+
+/* Escrow Note */
+.escrow-notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--ok-soft);
+  border: 1px solid #BFE3B4;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  color: var(--ok);
+  margin-top: 14px;
+}
+
+.escrow-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Stepper (Multi-step forms) */
+.booking-stepper {
+  display: flex;
+  gap: 0;
+  margin: 22px 0 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stepper-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 8px;
+  font-size: 0.78rem;
+  font-weight: 680;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+  transition: all 0.3s;
+}
+
+.stepper-item:last-child {
+  border-right: none;
+}
+
+.stepper-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  transition: all 0.3s;
+}
+
+.stepper-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stepper-item.active .stepper-number {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.stepper-item.completed {
+  color: var(--ok);
+}
+
+.stepper-item.completed .stepper-number {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+/* Success Check Animation */
+.success-check {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--ok-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+
+.success-check svg {
+  width: 42px;
+  height: 42px;
+  color: var(--ok);
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: draw-check 0.7s 0.15s ease forwards;
+}
+
+@keyframes draw-check {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Quantity Selector */
+.quantity-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.quantity-selector button {
+  width: 32px;
+  height: 32px;
+  font-weight: 800;
+  color: var(--muted);
+  transition: all 0.15s;
+  font-size: 1.05rem;
+  background: var(--surface);
+}
+
+.quantity-selector button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.quantity-selector span {
+  min-width: 36px;
+  text-align: center;
+  font-weight: 680;
+  font-size: 0.92rem;
+  padding: 0 6px;
+}
+
+/* Booking Item Display */
+.booking-item {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.booking-item:last-child {
+  border-bottom: none;
+}
+
+.booking-item img {
+  width: 76px;
+  height: 58px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.booking-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.booking-item-title {
+  font-size: 0.95rem;
+  font-weight: 650;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.booking-item-meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Lifecycle Flow Visualization */
+.lifecycle-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.lifecycle-step {
+  display: flex;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.lifecycle-step::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 2.5px;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+.lifecycle-step:last-child {
+  padding-bottom: 0;
+}
+
+.lifecycle-step:last-child::before {
+  display: none;
+}
+
+.lifecycle-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: all 0.3s;
+  z-index: 1;
+  position: relative;
+}
+
+.lifecycle-step.completed .lifecycle-number {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.lifecycle-step.completed::before {
+  background: var(--ok);
+}
+
+.lifecycle-step.active .lifecycle-number {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 5px var(--accent-soft);
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  50% { box-shadow: 0 0 0 10px rgba(194, 120, 10, 0.1); }
+}
+
+.lifecycle-step.active .lifecycle-step-title {
+  color: var(--accent);
+}
+
+.lifecycle-step-title {
+  font-size: 0.95rem;
+  font-weight: 650;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.lifecycle-step-status {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Demo Disclosure Banner */
+.demo-banner {
+  background: linear-gradient(135deg, var(--warn-soft), #FEF9E7);
+  border: 1px solid #E8C77D;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 0.88rem;
+  color: var(--warn);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.demo-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.demo-banner strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+/* Toast/Notification */
+.toast-notification {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translate(-50%, 100px);
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 14px 22px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  z-index: 120;
+  opacity: 0;
+  transition: all 0.35s ease;
+  box-shadow: var(--shadow);
+  max-width: min(500px, 90vw);
+  text-align: center;
+}
+
+.toast-notification.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+/* Loading Spinner Enhancement */
+.spinner-large {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--line-strong);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto;
+}
+
+/* Responsive adjustments for booking components */
+@media (max-width: 760px) {
+  .tier-selection {
+    grid-template-columns: 1fr;
+  }
+  
+  .consistency-badges {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  .booking-stepper {
+    flex-wrap: wrap;
+  }
+  
+  .stepper-item {
+    flex: 1 1 auto;
+    min-width: 90px;
+    font-size: 0.72rem;
+  }
+  
+  .qr-code-container img {
+    width: 160px;
+    height: 160px;
+  }
+}

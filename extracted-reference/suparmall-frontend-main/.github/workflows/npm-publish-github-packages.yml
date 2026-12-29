@@ -1,0 +1,251 @@
+permissions: write-all
+
+name: Build and Push to SuparMall cPanel
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch: {}
+
+# Never let two deploys sync the same FTP tree at once: the second run would
+# race the first one's delete pass and leave the live app half-updated.
+concurrency:
+  group: cpanel-deploy
+  cancel-in-progress: false
+
+jobs:
+  bump-version:
+    if: github.event_name == 'push' || github.event.pull_request.merged == true
+
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Get latest tag and decide bump
+        id: bump
+        run: |
+          # Get last tag, default to 0.0.0 if none
+          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          echo "Last tag: $LAST_TAG"
+          VERSION=${LAST_TAG#v}
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+
+          # Decide bump from commit messages since last tag
+          # feat: -> minor, BREAKING CHANGE / feature: -> major, else patch
+          COMMITS=$(git log $LAST_TAG..HEAD --pretty=%B 2>/dev/null || git log --pretty=%B)
+
+          BUMP="patch"
+          if echo "$COMMITS" | grep -q "BREAKING CHANGE\|!:"; then
+            BUMP="major"
+          elif echo "$COMMITS" | grep -q "^feat"; then
+            BUMP="minor"
+          fi
+
+          if [ "$BUMP" = "major" ]; then
+            MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0
+          elif [ "$BUMP" = "minor" ]; then
+            MINOR=$((MINOR + 1)); PATCH=0
+          else
+            PATCH=$((PATCH + 1))
+          fi
+
+          NEW_VERSION="$MAJOR.$MINOR.$PATCH"
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "bump=$BUMP" >> $GITHUB_OUTPUT
+          echo "New version: v$NEW_VERSION ($BUMP)"
+
+      - name: Update version files
+        run: |
+          NEW_VERSION=${{ steps.bump.outputs.new_version }}
+          echo "v$NEW_VERSION" > VERSION
+          echo "$NEW_VERSION" > version.txt
+          # Uncomment the one you use:
+
+          # For Node / package.json
+          # npm version $NEW_VERSION --no-git-tag-version --allow-same-version
+
+          # For Python / pyproject.toml - requires python
+          # sed -i "s/^version = .*/version = \"$NEW_VERSION\"/" pyproject.toml
+
+          # For Python / setup.py
+          # sed -i "s/version=.*/version=\"$NEW_VERSION\",/" setup.py
+
+          cat VERSION
+
+      - name: Commit, Tag and Push
+        run: |
+          NEW_VERSION=${{ steps.bump.outputs.new_version }}
+          git add VERSION version.txt
+          # Add your other version files here if you uncommented them above
+          # git add package.json package-lock.json pyproject.toml
+
+          # Only commit if there is a change
+          if git diff --cached --quiet; then
+            echo "No version change to commit"
+          else
+            git commit -m "chore(release): bump version to v$NEW_VERSION [skip ci]"
+            git tag -a "v$NEW_VERSION" -m "Release v$NEW_VERSION"
+            git push origin master
+            git push origin "v$NEW_VERSION"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.bump.outputs.new_version }}
+          name: Release v${{ steps.bump.outputs.new_version }}
+          generate_release_notes: true
+          body: |
+            ## Release v${{ steps.bump.outputs.new_version }}
+            Bump type: ${{ steps.bump.outputs.bump }}
+            Auto-generated on push to master.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+
+          
+  deploy:
+    needs: bump-version
+    name: Deploy To cPanel
+    runs-on: ubuntu-latest
+    environment: production
+    # The release job pushes a "chore(release) ... [skip ci]" commit after every
+    # deploy; without this the whole deploy would run twice per push.
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: 🧱 Setup Node
+      uses: actions/setup-node@v4
+      with:
+          node-version: '22'
+          cache: 'npm'
+
+    - name: 📦 Install Dependencies
+      run: npm ci
+
+    - name: 🏗️ Build NextJs App
+      run: |
+          npm run build
+
+    - name: Assemble Deploy Folder
+      run: |
+        set -euo pipefail
+        rm -rf deploy
+        mkdir -p deploy/.next deploy/tmp
+        cp -r .next/standalone/. deploy/
+        cp -r .next/static deploy/.next/static
+        cp -r public deploy/public
+        date > deploy/tmp/restart.txt
+        # Passenger entrypoint for the standalone server.
+        echo "require('./server.js');" > deploy/app.js
+
+    - name: ✅ Verify static assets referenced by the build exist
+      run: |
+        missing=0
+        # URL /_next/static/x maps to deploy/.next/static/x (note the dot folder).
+        # The character class stops at escaped quotes, so refs never keep a
+        # trailing backslash from inline RSC payloads.
+        refs=$(grep -rhoE '/_next/static/[A-Za-z0-9._/-]+' deploy/.next/server/app --include='*.html' | sort -u)
+        checked=0
+        while IFS= read -r f; do
+          [ -z "$f" ] && continue
+          checked=$((checked + 1))
+          # /_next/static/x is served from .next/static/x on the server.
+          target="deploy/.next${f#/_next}"
+          if [ ! -f "$target" ]; then echo "MISSING from deploy: $f (looked for $target)"; missing=1; fi
+        done <<< "$refs"
+        if [ "$missing" -ne 0 ]; then echo "Static assets missing — aborting before upload"; exit 1; fi
+        echo "All referenced static assets present ($checked files checked)."
+
+    # The cPanel Node app does NOT run from the FTP home folder: stderr.log shows
+    # every route coming from /home2/tupoworks/internal.tupoworks.com, so that
+    # sub-folder is the real app root.
+    #
+    # This upload deliberately does NOT delete anything on the server. The
+    # previous sync removed files that are missing locally before the app was
+    # restarted, so the running process lost the manifests and chunks of the
+    # build it had in memory: every uncached route answered 500 with
+    # "client reference manifest for /signin does not exist", and the home
+    # folder lost the stylesheet the live HTML still referenced. mirror -R
+    # without --delete only adds and overwrites, so old and new coexist until
+    # the restart below swaps the process over. It also writes no state files
+    # into cPanel, which keeps the account clean.
+    - name: 🚚 Upload the build over FTP (non-destructive)
+      env:
+        FTP_HOST: ${{ secrets.FTP_HOST }}
+        FTP_USER: ${{ secrets.FTP_USER }}
+        FTP_PASS: ${{ secrets.FTP_PASS }}
+      run: |
+        set -euo pipefail
+        command -v lftp >/dev/null || {
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+        }
+        lftp -u "$FTP_USER,$FTP_PASS" "ftp://$FTP_HOST" <<'LFTP'
+        set ftp:passive-mode true
+        set ftp:ssl-allow no
+        set net:max-retries 6
+        set net:timeout 60
+        set xfer:clobber true
+        mirror -R --parallel=4 --no-perms --verbose=1 ./deploy/.next ./internal.tupoworks.com/.next
+        mirror -R --parallel=4 --no-perms --verbose=1 ./deploy/public ./internal.tupoworks.com/public
+        mirror -R --parallel=4 --no-perms --verbose=1 ./deploy/.next/static ./.next/static
+        mirror -R --parallel=4 --no-perms --verbose=1 ./deploy/public ./public
+        bye
+        LFTP
+
+    # Entry files are uploaded one by one with curl: that never runs a delete
+    # pass, so the app root's .htaccess / php.ini / stderr.log and the installed
+    # node_modules are left exactly as they are.
+    - name: 📄 Upload app entry files to the app root
+      env:
+        FTP_HOST: ${{ secrets.FTP_HOST }}
+        FTP_USER: ${{ secrets.FTP_USER }}
+        FTP_PASS: ${{ secrets.FTP_PASS }}
+      run: |
+        set -euo pipefail
+        base="ftp://$FTP_HOST/internal.tupoworks.com"
+        for f in server.js app.js package.json; do
+          echo "uploading $f"
+          curl -sS --ftp-create-dirs --user "$FTP_USER:$FTP_PASS" -T "deploy/$f" "$base/$f"
+        done
+
+    - name: Create Restart Trigger
+      run: |
+        mkdir -p restart
+        {
+          date +%s
+          echo "${{ github.sha }}"
+          # Variable-length padding: the trigger must never look unchanged.
+          head -c $(( (RANDOM % 400) + 100 )) /dev/zero | tr '\0' 'x'
+        } > restart/restart.txt
+
+    # Passenger watches tmp/restart.txt inside the APP ROOT, not in the home
+    # folder where earlier runs wrote it. Some cPanel/LiteSpeed setups still
+    # look at the account's home tmp/, so write both: the write is tiny and a
+    # restart is what makes the new build live.
+    - name: Restart app
+      env:
+        FTP_HOST: ${{ secrets.FTP_HOST }}
+        FTP_USER: ${{ secrets.FTP_USER }}
+        FTP_PASS: ${{ secrets.FTP_PASS }}
+      run: |
+        set -euo pipefail
+        for target in "internal.tupoworks.com/tmp/restart.txt" "tmp/restart.txt"; do
+          echo "restart trigger -> $target"
+          curl -sS --ftp-create-dirs --user "$FTP_USER:$FTP_PASS" \
+            -T restart/restart.txt "ftp://$FTP_HOST/$target"
+        done
