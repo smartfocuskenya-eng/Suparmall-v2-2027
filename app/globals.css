@@ -400,3 +400,84 @@ details.disclosure > .disclosure-body { padding: 0 16px 16px; border-top: 1px so
   .site-header, .site-footer, .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+
+/* ---------------------------------------------------------------- Flow Stepper */
+.flow-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+}
+
+.flow-step.done {
+  background: var(--ok-soft);
+}
+
+.flow-step.active {
+  background: var(--brand-soft);
+  border: 2px solid var(--brand);
+}
+
+.flow-step.pending {
+  background: var(--surface-2);
+  opacity: 0.7;
+}
+
+.flow-step-number {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.flow-step.done .flow-step-number {
+  background: var(--ok);
+  color: white;
+}
+
+.flow-step.active .flow-step-number {
+  background: var(--brand);
+  color: white;
+}
+
+.flow-step.pending .flow-step-number {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  color: var(--muted);
+}
+
+.flow-step-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.flow-step-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.flow-step-status {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: lowercase;
+}
+
+.flow-step.active .flow-step-status {
+  color: var(--brand-2);
+  font-weight: 600;
+}

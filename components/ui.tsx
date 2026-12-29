@@ -168,6 +168,10 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
   );
 }
 
+export function LoadingSpinner({ label }: { label?: string } = {}) {
+  return <Loading label={label} />;
+}
+
 export function ErrorBox({ error, onRetry }: { error: string | null | undefined; onRetry?: () => void }) {
   if (!error) return null;
   return (
