@@ -1,10 +1,8 @@
 # Suparmall Platform V2
 
-**Repository:** `smartfocuskenya-eng/Suparmall-v2-2027`
+**Repository:** smartfocuskenya-eng/Suparmall-v2-2027
 
-**Description:** Unified Suparmall marketplace and business platform frontend — six marketplaces, six booking verticals (Stays, Venues, Vehicle Hire, Appointments, Travel, Events), provider/agent/admin workspaces, payments, notifications, integrations and wider platform modules.
-
----
+A complete marketplace and business platform with six marketplaces and six booking verticals.
 
 ## Quick Start
 
@@ -12,144 +10,68 @@
 npm install
 npm run dev     # development server
 npm run build   # production build
-npm test        # run Vitest tests
-npm run typecheck  # TypeScript check
+npm test        # run tests
 ```
 
----
+## Marketplaces
 
-## Platform Structure
-
-### Public Marketplaces
 - **Shop** — Products, groceries, wholesale categories
 - **Property** — Sale, rent, land, commercial and developments
-- **Bookings** — Six booking verticals (Stays, Venues, Vehicle Hire, Appointments, Travel, Events)
-- **Services** — Service discovery, quote requests
+- **Bookings** — Stays, Venues, Vehicle Hire, Appointments
+- **Travel** — Tours, transport, holiday packages
+- **Events** — Concerts, conferences, exhibitions, tickets
+- **Services** — Service discovery and quotations
 - **Classifieds** — Local adverts and contact journeys
-- **Professionals** — Professional profiles and proposals
+- **Professionals** — Professional profiles and projects
 
-### Six Booking Verticals (shared engine)
+## Six Booking Verticals
 
-| Vertical | Description |
-|----------|-------------|
-| **Stays** | Hotels, apartments, villas. Property + unit types, nightly rates, occupancy, check-in/out |
-| **Venues** | Halls, meeting rooms, wedding venues. Date, duration, capacity, layout, deposit and availability |
-| **Vehicle Hire** | Cars, vans, buses, specialist vehicles. Pickup, return, delivery, driver, dates and rates |
-| **Appointments** | Salons, beauty, wellness, consultations. Services, staff, duration, schedules and locations |
-| **Travel** | Tours, transport, holiday packages. Departures, seats, participant rates, itineraries |
-| **Events** | Concerts, conferences, exhibitions. Sessions, ticket types, quantities, QR check-in |
+| Vertical | What it is |
+|----------|------------|
+| **Stays** | Hotels, apartments, villas. Check availability, view rates, book or enquire |
+| **Venues** | Halls, meeting rooms, wedding venues. View capacity, book event spaces |
+| **Vehicle Hire** | Cars, vans, buses. Select pickup/return dates and locations |
+| **Appointments** | Salons, beauty, wellness. Book services with available staff |
+| **Travel** | Tours and holiday packages. View departures, seats, book a tour |
+| **Events** | Concerts, conferences, exhibitions. View sessions, buy tickets |
 
-### Shared Booking Services
-- Identity and access
-- Listing service
-- Inventory service
-- Availability engine
-- Pricing engine
-- Booking engine
-- Payment service
-- Refund service
-- Commission service
-- Notification service
-- Review service
-- Reporting service
+## Key Features
 
-### Workspaces
-- **Provider** — 20+ pages (listings, bookings, calendar, checkin, inventory, payouts, commissions, reports, wallet, team, inventory, departures, vehicles, services, events, tickets, packages)
-- **Agent** — dashboard, customers, bookings, commissions, reports
-- **Admin** — full administration (bookings, listings review, users, finance, payments, refunds, reconciliation, coupons, promotions, integrations, audit, settings)
-- **Customer** — account, bookings, payments, refunds, vouchers, messages
+- **Price on request** — Enquiry-only stays show "Price on request", never "Free"
+- **15-minute holds** — Inventory held for 15 minutes during checkout, then released
+- **Honest payment states** — Payment statuses are always clear and truthful
+- **Listings never deleted** — Only archive, duplicate, or restore (never permanent delete)
+- **QR check-in** — Scan QR codes at venues, tours, and events
+- **Admin workspace** — Full control over listings, bookings, payments, and users
+- **Agent workspace** — Manage customers, bookings, and commissions
+- **Provider workspace** — Manage listings, bookings, inventory, and payouts
 
----
+## Technology
 
-## Codebase Status
-
-| Check | Status |
-|-------|--------|
-| **TypeScript** | ✅ `tsc --noEmit --incremental false` passes |
-| **Tests** | ✅ 33 Vitest tests passing across 4 files |
-| **Build** | ✅ Next.js production build succeeds |
-| **Git** | ✅ Pushed to `main` branch at `https://github.com/smartfocuskenya-eng/Supremall-v2-2027` |
-
-### Included Modules
-
-- **6 booking verticals** with complete APIs and customer journeys
-- **Payment adapters** — M-Pesa (Daraja), card, TEST_SIMULATOR
-- **Inventory management** with version conflict 409 handling
-- **Listing lifecycle** — create, draft autosave, submit for review, approve, archive, duplicate, restore
-- **Check-in system** — QR token verification with duplicate blocking
-- **Reconciliation reports** — events, payments, listings
-- **Notification states** — GENERATED/QUEUED/SENT/DELIVERED/FAILED/NOT_CONFIGURED (honest, no false claims)
-- **Travel slots endpoint** — `/api/v1/bookings/listings/{id}/slots`
-- **Enquiry-only stays** — "Price on request", never "Free booking per night"
-- **Listings never deleted** — `deleteListing` throws 403, only archive/duplicate/restore
-
-### Key API Behaviours
-
-- **Idempotency** — Booking/payment creation with duplicate callback handling
-- **HOLD_MINUTES = 15** — 15-minute inventory holds with automatic expiry
-- **Version conflict 409** — Shows currentVersion, yourVersion, lastSavedAt, current fields with reload/overwrite panel
-- **Payment honesty** — `PAID` only after verified provider callback; `TEST_SIMULATOR` only when `PAYMENTS_TEST_MODE=true`
-- **Notification honesty** — Never claim delivery without provider confirmation
-- **Duplicate callback handling** — Once per (provider, eventId) pair
-
----
+- Built with Next.js 15 and TypeScript
+- 33 automated tests pass
+- Production build succeeds
+- TypeScript type checking passes
 
 ## Development
 
 ```bash
-# Install
 npm install
-
-# Development
-npm run dev          # start next dev server
-npm run typecheck    # TypeScript check
-npm test             # run 33 Vitest tests
-npm run build        # production build
-
-# Environment variables (.env.example provided)
-# Configure M-Pesa/Daraja credentials and card gateway to enable live payments
+npm run dev      # start development server
+npm run build    # create production build
+npm test         # run all tests
 ```
 
----
+Configure M-Pesa Daraja credentials and card gateway in `.env.example` to enable live payments.
 
-## Repository
+## Status
 
-**Suparmall Platform V2 — 2027**
-
-- **Owner:** `joel1-stack`
+- **Typecheck:** ✅ Passes
+- **Tests:** ✅ 33 passing
+- **Build:** ✅ Production build succeeds
 - **GitHub:** [smartfocuskenya-eng/Suparmall-v2-2027](https://github.com/smartfocuskenya-eng/Suparmall-v2-2027)
-- **Branch:** `main`
-- **License:** See `LICENSE`
+
+Payment integrations require configured credentials. This is the complete frontend foundation — backend and payment provider setup needed for full functionality.
 
 ---
-
-## Project Status
-
-**Active development — not yet production ready.**
-
-- Typecheck: ✅ Passes
-- Unit tests: ✅ 33/33 passing
-- Production build: ✅ Succeeds
-- Payment integrations: ⚠️ Unverified — require configured credentials (M-Pesa Daraja, card gateway)
-- Production readiness: ❌ Not claimed
-
-Detailed architecture, API mapping, implementation plans and acceptance tests are in the `docs/` directory.
-
----
-
-## What Need Verification
-
-Before this can be considered production-ready, the following must be configured and tested:
-
-1. **M-Pesa Daraja credentials** (`MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_PASSKEY`, `MPESA_SHORTCODE`)
-2. **Card gateway credentials** (`CARD_GATEWAY_SECRET_KEY`, `CARD_SECRET_KEY`, `CARD_WEBHOOK_SECRET`)
-3. **End-to-end booking flows** with real payment provider callbacks
-4. **Payment sandbox tests** — both mobile money and card
-5. **Backend API contract verification** against all 341+ endpoints
-6. **Live data migration** — existing listings, bookings, departures, tickets preserved
-7. **Test accounts** — controlled buyer, host, agent, administrator accounts
-8. **Security and permissions** — role-based access verified
-9. **No secrets committed** to GitHub
-10. **Rollback plan** — backup and production rollback available
-
-The codebase provides the complete frontend foundation. Payment provider credentials and backend verification are required to complete the connected workflows.
+*Suparmall Platform V2 — 2027*
