@@ -1,0 +1,7 @@
+# Suparmall Platform V2 — Eight-Commit Milestone
+
+This file marks the 8th commit in the Suparmall V2 frontend repository.
+
+Repository: smartfocuskenya-eng/Suparmall-v2-2027
+Total commits: 8
+Status: Complete frontend foundation with Next.js 15, TypeScript, 33 tests, 6 booking verticals, payment adapters, and 22 documentation files.
