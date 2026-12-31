@@ -1,14 +1,18 @@
 import { IMAGES } from '@/lib/constants';
 
+const U = (id: string) => `https://images.unsplash.com/${id}?w=800&q=80`;
+const Z = 'https://images.unsplash.com/photo-';
+
 export interface BookingField {
   key: string;
   label: string;
-  type?: string;
-  required?: boolean;
-  placeholder?: string;
+  type?: 'text' | 'email' | 'number' | 'date' | 'time' | 'textarea' | 'select' | 'ticketType';
   min?: number;
   max?: number;
+  required?: boolean;
+  placeholder?: string;
   options?: string[];
+  full?: boolean;
 }
 
 export interface BookingSection {
@@ -39,11 +43,11 @@ export interface BookingFlowConfig {
   hero: string;
   whatYouReserve: string;
   sections: BookingSection[];
-  extras: BookingExtra[];
+  extras?: BookingExtra[];
   termsTitle: string;
   terms: string[];
   statuses: string[];
-  confirmationFacts: (o: any) => [string, any][];
+  confirmationFacts: (order: any) => [string, any][];
 }
 
 export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
@@ -59,7 +63,7 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     depositRate: 0.5,
     paymentTiming: 'Deposit or full payment (as the Host sets). Demo does not collect real money.',
     summaryUnit: 'nights',
-    hero: IMAGES.nairobiApartment,
+    hero: U('photo-1521401830884-6c03c1c87ebb'),
     whatYouReserve: 'Nights in accommodation (nightly inventory).',
     sections: [
       {
@@ -70,8 +74,14 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
           { key: 'checkOut', label: 'Check-out date', type: 'date', required: true },
           { key: 'guests', label: 'Guests', type: 'number', min: 1, required: true, placeholder: '2' },
           { key: 'rooms', label: 'Rooms / units', type: 'number', min: 1, required: true, placeholder: '1' },
-          { key: 'arrangement', label: 'Stay arrangement', type: 'select', options: ['Entire property', 'Private room', 'Shared room', 'Not specified'], required: false },
-        ]
+          {
+            key: 'arrangement',
+            label: 'Stay arrangement',
+            type: 'select',
+            options: ['Entire property', 'Private room', 'Shared room', 'Not specified'],
+            required: false,
+          },
+        ],
       },
       {
         title: 'Guest details',
@@ -79,8 +89,13 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
           { key: 'fullName', label: 'Full name', required: true, placeholder: 'Name for the booking' },
           { key: 'email', label: 'Email', type: 'email', required: true, placeholder: 'you@example.com' },
           { key: 'phone', label: 'Phone', required: true, placeholder: '07XX XXX XXX' },
-          { key: 'arrivalNote', label: 'Arrival note (optional)', type: 'textarea', placeholder: 'Estimated arrival time, special requests, children/infants notes.' },
-        ]
+          {
+            key: 'arrivalNote',
+            label: 'Arrival note (optional)',
+            type: 'textarea',
+            placeholder: 'Estimated arrival time, special requests, children/infants notes.',
+          },
+        ],
       },
     ],
     extras: [
@@ -90,12 +105,20 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     ],
     termsTitle: 'Stay booking terms (demo)',
     terms: [
-      "Cancellation/refund follows the Host's chosen policy (Flexible/Moderate/Strict/Non-refundable/Custom) shown before payment in production.",
-      "Check-in/check-out times, house rules, damage/no-show policy apply as listed by the Host.",
+      "Cancellation/refund follows the Host's chosen policy (Flexible / Moderate / Strict / Non-refundable / Custom) shown before payment in production.",
+      'Check-in/check-out times, house rules, damage/no-show policy apply as listed by the Host.',
       'Deposit or full payment is set by the Host. In production, held amounts release per the booking/payment rules.',
       'Unavailable dates cannot be booked; confirmed bookings are protected from listing edits that would invalidate them.',
     ],
-    statuses: ['Dates requested', 'Host reviewing availability', 'Dates confirmed', 'Deposit recorded (demo)', 'Check-in ready', 'Checked in', 'Checked out — stay complete'],
+    statuses: [
+      'Dates requested',
+      'Host reviewing availability',
+      'Dates confirmed',
+      'Deposit recorded (demo)',
+      'Check-in ready',
+      'Checked in',
+      'Checked out — stay complete',
+    ],
     confirmationFacts: (o) => [
       ['Check-in', o.meta?.checkIn],
       ['Check-out', o.meta?.checkOut],
@@ -113,22 +136,43 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     action: 'Request venue booking',
     submit: 'Request venue slot',
     depositRate: 0.5,
-    paymentTiming: 'Default 50% deposit locks the date; balance before the event (demo). No real payment collected.',
+    paymentTiming:
+      'Default 50% deposit locks the date; balance before the event (demo). No real payment collected.',
     summaryUnit: 'slot',
-    hero: IMAGES.ballroom,
-    whatYouReserve: 'A physical space for a defined period (hourly/half-day/full-day/multi-day/custom).',
+    hero: U('photo-1519167758481-83f550bb49b3'),
+    whatYouReserve:
+      'A physical space for a defined period (hourly/half-day/full-day/multi-day/custom).',
     sections: [
       {
         title: 'Event & slot',
         hint: 'Hire is for a time slot. Setup, decoration and cleanup buffers can block availability around the event.',
         fields: [
           { key: 'eventDate', label: 'Event date', type: 'date', required: true },
-          { key: 'hireModel', label: 'Hire model', type: 'select', options: ['Hourly', 'Half-day', 'Full-day', 'Multi-day', 'Custom duration'], required: true },
+          {
+            key: 'hireModel',
+            label: 'Hire model',
+            type: 'select',
+            options: ['Hourly', 'Half-day', 'Full-day', 'Multi-day', 'Custom duration'],
+            required: true,
+          },
           { key: 'startTime', label: 'Start time', type: 'time', required: true },
           { key: 'endTime', label: 'End time', type: 'time', required: true },
-          { key: 'attendance', label: 'Expected attendance', type: 'number', min: 1, required: true, placeholder: '150' },
-          { key: 'layout', label: 'Seating/layout', type: 'select', options: ['Theatre', 'Banquet', 'Classroom', 'Boardroom', 'Standing', 'Mixed/Custom'], required: true },
-        ]
+          {
+            key: 'attendance',
+            label: 'Expected attendance',
+            type: 'number',
+            min: 1,
+            required: true,
+            placeholder: '150',
+          },
+          {
+            key: 'layout',
+            label: 'Seating/layout',
+            type: 'select',
+            options: ['Theatre', 'Banquet', 'Classroom', 'Boardroom', 'Standing', 'Mixed/Custom'],
+            required: true,
+          },
+        ],
       },
       {
         title: 'Guest / organiser details',
@@ -136,9 +180,26 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
           { key: 'fullName', label: 'Contact name', required: true },
           { key: 'email', label: 'Email', type: 'email', required: true },
           { key: 'phone', label: 'Phone', required: true, placeholder: '07XX XXX XXX' },
-          { key: 'eventPurpose', label: 'Event purpose (optional)', type: 'select', options: ['Wedding', 'Conference/meeting', 'Party/celebration', 'Training', 'Exhibition', 'Other'] },
-          { key: 'setupNote', label: 'Setup/cleanup or supplier note (optional)', type: 'textarea', placeholder: 'Decoration time, external caterer/sound, access needs.' },
-        ]
+          {
+            key: 'eventPurpose',
+            label: 'Event purpose (optional)',
+            type: 'select',
+            options: [
+              'Wedding',
+              'Conference/meeting',
+              'Party/celebration',
+              'Training',
+              'Exhibition',
+              'Other',
+            ],
+          },
+          {
+            key: 'setupNote',
+            label: 'Setup/cleanup or supplier note (optional)',
+            type: 'textarea',
+            placeholder: 'Decoration time, external caterer/sound, access needs.',
+          },
+        ],
       },
     ],
     extras: [
@@ -150,11 +211,19 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     termsTitle: 'Venue booking terms (demo)',
     terms: [
       'An occupied slot cannot be booked. Setup/cleanup/buffers prevent overlapping reservations (availability logic is represented in demo).',
-      'Deposit default is 50%; balance before the event. Overtime, damage deposit, cleaning and supplier policies follow the Host listing.',
+      "Deposit default is 50%; balance before the event. Overtime, damage deposit, cleaning and supplier policies follow the Host's listing.",
       'External caterers/decorators/sound, alcohol/noise/music rules and max event duration apply as stated by the Host.',
       'Changing capacity/availability must not cancel confirmed bookings in production.',
     ],
-    statuses: ['Slot requested', 'Host reviewing request', 'Date/slot confirmed', '50% deposit recorded (demo)', 'Setup confirmed', 'Space handed over', 'Hire complete — damage deposit settled'],
+    statuses: [
+      'Slot requested',
+      'Host reviewing request',
+      'Date/slot confirmed',
+      '50% deposit recorded (demo)',
+      'Setup confirmed',
+      'Space handed over',
+      'Hire complete — damage deposit settled',
+    ],
     confirmationFacts: (o) => [
       ['Event date', o.meta?.eventDate],
       ['Time', `${o.meta?.startTime || ''}–${o.meta?.endTime || ''}`],
@@ -172,10 +241,12 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     action: 'Reserve vehicle',
     submit: 'Request vehicle reservation',
     depositRate: 0.5,
-    paymentTiming: 'Deposit plus refundable security hold at/for handover (demo). No real payment collected.',
+    paymentTiming:
+      'Deposit plus refundable security hold at/for handover (demo). No real payment collected.',
     summaryUnit: 'days',
-    hero: IMAGES.prado,
-    whatYouReserve: 'A specific vehicle for a hire period (daily/weekly/monthly). Not a vehicle sale.',
+    hero: U('photo-1533473359331-0135ef1b58bf'),
+    whatYouReserve:
+      'A specific vehicle for a hire period (daily/weekly/monthly). Not a vehicle sale.',
     sections: [
       {
         title: 'Hire period & pickup',
@@ -185,19 +256,41 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
           { key: 'pickupTime', label: 'Pickup time', type: 'time', required: true },
           { key: 'returnDate', label: 'Return date', type: 'date', required: true },
           { key: 'returnTime', label: 'Return time', type: 'time', required: false },
-          { key: 'pickupLocation', label: 'Pickup place', required: true, placeholder: 'e.g. Nairobi CBD / JKIA' },
-          { key: 'returnLocation', label: 'Return place', required: false, placeholder: 'Same as pickup if blank' },
-        ]
+          {
+            key: 'pickupLocation',
+            label: 'Pickup place',
+            required: true,
+            placeholder: 'e.g. Nairobi CBD / JKIA',
+          },
+          {
+            key: 'returnLocation',
+            label: 'Return place',
+            required: false,
+            placeholder: 'Same as pickup if blank',
+          },
+        ],
       },
       {
         title: 'Driver & renter details',
         fields: [
-          { key: 'driverOption', label: 'Driver option', type: 'select', options: ['Chauffeur included', 'Self-drive', 'Request quote'], required: true },
+          {
+            key: 'driverOption',
+            label: 'Driver option',
+            type: 'select',
+            options: ['Chauffeur included', 'Self-drive', 'Request quote'],
+            required: true,
+          },
           { key: 'fullName', label: 'Renter name', required: true },
           { key: 'email', label: 'Email', type: 'email', required: true },
           { key: 'phone', label: 'Phone', required: true, placeholder: '07XX XXX XXX' },
-          { key: 'licenceNote', label: 'Self-drive note (optional)', type: 'textarea', placeholder: 'Licence/ID readiness, age/experience confirmation if self-drive (verified at handover in production).' },
-        ]
+          {
+            key: 'licenceNote',
+            label: 'Self-drive note (optional)',
+            type: 'textarea',
+            placeholder:
+              'Licence/ID readiness, age/experience confirmation if self-drive (verified at handover in production).',
+          },
+        ],
       },
     ],
     extras: [
@@ -212,7 +305,15 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
       'Deposit plus refundable security hold applies; mileage, fuel policy, area limits, late return and damage rules follow the listing.',
       'Vehicle condition is recorded at handover and return; security hold is released or deducted per return condition in production.',
     ],
-    statuses: ['Reservation requested', 'Fleet owner confirming vehicle/pickup', 'Pickup confirmed', 'Deposit + hold recorded (demo)', 'Documents verified / handover', 'Vehicle in use', 'Returned — condition recorded — complete'],
+    statuses: [
+      'Reservation requested',
+      'Fleet owner confirming vehicle/pickup',
+      'Pickup confirmed',
+      'Deposit + hold recorded (demo)',
+      'Documents verified / handover',
+      'Vehicle in use',
+      'Returned — condition recorded — complete',
+    ],
     confirmationFacts: (o) => [
       ['Pickup', `${o.meta?.pickupDate || ''} ${o.meta?.pickupTime || ''}`],
       ['Return', o.meta?.returnDate],
@@ -230,10 +331,12 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     action: 'Get tickets',
     submit: 'Get tickets (demo)',
     depositRate: 1,
-    paymentTiming: 'Full payment at purchase. QR tickets issued after payment confirms (demo simulates confirmation).',
+    paymentTiming:
+      'Full payment at purchase. QR tickets issued after payment confirms (demo simulates confirmation).',
     summaryUnit: 'tickets',
-    hero: IMAGES.conference,
-    whatYouReserve: 'Tickets to a fixed-date/session event. Each ticket type has its own stock, price and status.',
+    hero: U('photo-1540575467063-178a50c2df87'),
+    whatYouReserve:
+      'Tickets to a fixed-date/session event. Each ticket type has its own stock, price and status.',
     sections: [
       {
         title: 'Tickets',
@@ -241,18 +344,34 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
         fields: [
           { key: 'ticketType', label: 'Ticket type', type: 'ticketType', required: true },
           { key: 'qty', label: 'Quantity', type: 'number', min: 1, max: 10, required: true, placeholder: '2' },
-          { key: 'attendeeName', label: 'Primary attendee name', required: true, placeholder: 'Name on ticket(s)' },
-        ]
+          {
+            key: 'attendeeName',
+            label: 'Primary attendee name',
+            required: true,
+            placeholder: 'Name on ticket(s)',
+          },
+        ],
       },
       {
         title: 'Buyer / attendee contact',
         hint: 'Buyer and attendee can be different people. Each ticket gets its own QR code/token.',
         fields: [
           { key: 'fullName', label: 'Buyer name', required: true },
-          { key: 'email', label: 'Email', type: 'email', required: true, placeholder: 'Where ticket confirmation would be sent' },
+          {
+            key: 'email',
+            label: 'Email',
+            type: 'email',
+            required: true,
+            placeholder: 'Where ticket confirmation would be sent',
+          },
           { key: 'phone', label: 'Phone', required: true, placeholder: '07XX XXX XXX' },
-          { key: 'specialAccess', label: 'Accessibility/entry note (optional)', type: 'textarea', placeholder: 'Accessibility needs or gate note.' },
-        ]
+          {
+            key: 'specialAccess',
+            label: 'Accessibility/entry note (optional)',
+            type: 'textarea',
+            placeholder: 'Accessibility needs or gate note.',
+          },
+        ],
       },
     ],
     extras: [
@@ -266,7 +385,14 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
       "Refund/transfer/entry/late arrival/postponement/cancellation rules follow the Organiser's event policy.",
       'Publishing does not equal purchasable; valid schedule and active ticket stock are required in production.',
     ],
-    statuses: ['Tickets selected', 'Payment confirmed (demo)', 'QR tickets issued', 'Ready for gate check-in', 'Checked in', 'Event attended — complete'],
+    statuses: [
+      'Tickets selected',
+      'Payment confirmed (demo)',
+      'QR tickets issued',
+      'Ready for gate check-in',
+      'Checked in',
+      'Event attended — complete',
+    ],
     confirmationFacts: (o) => [
       ['Tickets', `${o.meta?.qty || 1} × ${o.meta?.ticketTypeLabel || 'Ticket'}`],
       ['Attendee', o.meta?.attendeeName],
@@ -283,20 +409,40 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     action: 'Reserve trip seats',
     submit: 'Reserve seats (demo)',
     depositRate: 0.5,
-    paymentTiming: 'Deposit or full payment as set by the Agency; balance before departure (demo). No real payment collected.',
+    paymentTiming:
+      'Deposit or full payment as set by the Agency; balance before departure (demo). No real payment collected.',
     summaryUnit: 'travellers',
-    hero: IMAGES.mara,
-    whatYouReserve: 'A place on a scheduled trip/departure. Seats are inventory; a full departure cannot be booked.',
+    hero: Z + 'd30c6a864b61.jpg',
+    whatYouReserve:
+      'A place on a scheduled trip/departure. Seats are inventory; a full departure cannot be booked.',
     sections: [
       {
         title: 'Departure & travellers',
         hint: 'Participants must stay within the trip minimum/maximum in production. Full departures close.',
         fields: [
           { key: 'departure', label: 'Departure date', type: 'date', required: true },
-          { key: 'participants', label: 'Travellers', type: 'number', min: 1, required: true, placeholder: '2' },
-          { key: 'travellerMix', label: 'Traveller mix', type: 'select', options: ['Adults', 'Adults + children', 'Group', 'Private tour enquiry'], required: false },
-          { key: 'pickupPoint', label: 'Pickup / meeting point', required: true, placeholder: 'e.g. Nairobi CBD' },
-        ]
+          {
+            key: 'participants',
+            label: 'Travellers',
+            type: 'number',
+            min: 1,
+            required: true,
+            placeholder: '2',
+          },
+          {
+            key: 'travellerMix',
+            label: 'Traveller mix',
+            type: 'select',
+            options: ['Adults', 'Adults + children', 'Group', 'Private tour enquiry'],
+            required: false,
+          },
+          {
+            key: 'pickupPoint',
+            label: 'Pickup / meeting point',
+            required: true,
+            placeholder: 'e.g. Nairobi CBD',
+          },
+        ],
       },
       {
         title: 'Traveller details',
@@ -304,8 +450,14 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
           { key: 'fullName', label: 'Lead traveller name', required: true },
           { key: 'email', label: 'Email', type: 'email', required: true },
           { key: 'phone', label: 'Phone', required: true, placeholder: '07XX XXX XXX' },
-          { key: 'requirementsNote', label: 'Requirements note (optional)', type: 'textarea', placeholder: 'Age/fitness/ID/medical/accessibility notes, dietary needs, what you need to confirm.' },
-        ]
+          {
+            key: 'requirementsNote',
+            label: 'Requirements note (optional)',
+            type: 'textarea',
+            placeholder:
+              'Age/fitness/ID/medical/accessibility notes, dietary needs, what you need to confirm.',
+          },
+        ],
       },
     ],
     extras: [
@@ -315,11 +467,19 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     termsTitle: 'Travel booking terms (demo)',
     terms: [
       'Seats are limited per departure. A full departure cannot be booked; minimum-participant rules may apply by deadline.',
-      "Deposit/full payment and balance timing follow the Agency's trip terms. Cancellation/weather/rescheduling/missed-departure policies apply.",
+      "Deposit/full payment and balance timing follow the Agency's trip terms. Cancellation / weather / rescheduling / missed-departure policies apply.",
       'Itinerary, inclusions/exclusions, requirements (age, fitness, ID, insurance, what to bring) are part of the trip listing in production.',
       'If minimum participants are not met by deadline, the Agency follows its stated policy and refunds apply as defined.',
     ],
-    statuses: ['Seats requested', 'Agency checking departure/seats', 'Departure confirmed', 'Deposit recorded (demo)', 'Pre-departure reminders', 'Departed', 'Trip complete'],
+    statuses: [
+      'Seats requested',
+      'Agency checking departure/seats',
+      'Departure confirmed',
+      'Deposit recorded (demo)',
+      'Pre-departure reminders',
+      'Departed',
+      'Trip complete',
+    ],
     confirmationFacts: (o) => [
       ['Departure', o.meta?.departure],
       ['Travellers', o.meta?.participants],
@@ -339,19 +499,44 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
     depositRate: 0,
     paymentTiming: 'Pay at the visit where allowed (demo). Nothing charged before confirmation.',
     summaryUnit: 'session',
-    hero: IMAGES.salon,
-    whatYouReserve: 'Time with a provider/staff member or resource. The same staff member cannot be double-booked.',
+    hero: Z + '3758694fdc67.jpg',
+    whatYouReserve:
+      'Time with a provider/staff member or resource. The same staff member cannot be double-booked.',
     sections: [
       {
         title: 'Service & slot',
         hint: 'Choose a date/time and, where applicable, the staff member or resource. Rescheduling must check the new slot is free.',
         fields: [
           { key: 'appointmentDate', label: 'Appointment date', type: 'date', required: true },
-          { key: 'slot', label: 'Time slot', type: 'select', options: ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'], required: true },
-          { key: 'duration', label: 'Service duration', type: 'select', options: ['30 minutes', '45 minutes', '60 minutes', '90 minutes', 'As listed'], required: true },
-          { key: 'staff', label: 'Staff member / practitioner', type: 'select', options: ['Any available', 'Named staff member A (demo)', 'Named staff member B (demo)'], required: true },
-          { key: 'delivery', label: 'Delivery', type: 'select', options: ['In person', 'Home visit', 'Online'], required: true },
-        ]
+          {
+            key: 'slot',
+            label: 'Time slot',
+            type: 'select',
+            options: ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'],
+            required: true,
+          },
+          {
+            key: 'duration',
+            label: 'Service duration',
+            type: 'select',
+            options: ['30 minutes', '45 minutes', '60 minutes', '90 minutes', 'As listed'],
+            required: true,
+          },
+          {
+            key: 'staff',
+            label: 'Staff member / practitioner',
+            type: 'select',
+            options: ['Any available', 'Named staff member A (demo)', 'Named staff member B (demo)'],
+            required: true,
+          },
+          {
+            key: 'delivery',
+            label: 'Delivery',
+            type: 'select',
+            options: ['In person', 'Home visit', 'Online'],
+            required: true,
+          },
+        ],
       },
       {
         title: 'Client details',
@@ -359,8 +544,14 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
           { key: 'fullName', label: 'Client name', required: true },
           { key: 'email', label: 'Email', type: 'email', required: true },
           { key: 'phone', label: 'Phone', required: true, placeholder: '07XX XXX XXX' },
-          { key: 'reason', label: 'Reason / request (optional)', type: 'textarea', placeholder: 'What do you need? Preparation notes, location details for home visit, or online meeting preference.' },
-        ]
+          {
+            key: 'reason',
+            label: 'Reason / request (optional)',
+            type: 'textarea',
+            placeholder:
+              'What do you need? Preparation notes, location details for home visit, or online meeting preference.',
+          },
+        ],
       },
     ],
     extras: [
@@ -374,7 +565,14 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
       'Payment may be deposit/full/pay-at-visit as allowed. This demo shows pay-at-visit/no charge before confirmation by default.',
       'Rescheduling must check the new slot is free and that payment/price terms still hold.',
     ],
-    statuses: ['Appointment requested', 'Provider confirming slot/staff', 'Appointment confirmed', 'Reminder sent (demo)', 'Client attended', 'Service completed — can review'],
+    statuses: [
+      'Appointment requested',
+      'Provider confirming slot/staff',
+      'Appointment confirmed',
+      'Reminder sent (demo)',
+      'Client attended',
+      'Service completed — can review',
+    ],
     confirmationFacts: (o) => [
       ['Date', o.meta?.appointmentDate],
       ['Time', o.meta?.slot],
@@ -388,6 +586,6 @@ export const BOOKING_FLOW_CONFIG: Record<string, BookingFlowConfig> = {
 export const BOOKING_EXTRA_MAP = Object.fromEntries(
   Object.entries(BOOKING_FLOW_CONFIG).map(([slug, cfg]) => [
     slug,
-    Object.fromEntries((cfg.extras || []).map((e) => [e.key, e]))
+    Object.fromEntries((cfg.extras || []).map((e) => [e.key, e])),
   ])
 );

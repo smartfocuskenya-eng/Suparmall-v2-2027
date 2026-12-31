@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation';
 import { BOOKING_TYPES, getBookingType } from '@/lib/booking-types';
 import { BOOKING_FLOW_CONFIG } from '@/lib/booking-flow-config';
 import { FLOWS } from '@/lib/flows';
-import { FlowStepper } from '@/components/flow-stepper';
-import { DemoDisclosure } from '@/components/demo-disclosure';
+import FlowStepper from '@/components/flow-stepper';
+import { ListingCard } from '@/components/listing-card';
+import { listListings } from '@/lib/listings/repository';
+import type { Vertical } from '@/lib/types';
 
 export const dynamicParams = false;
 
@@ -41,7 +43,10 @@ export default async function BookingTypePage({ params }: { params: Promise<{ ty
     'appointments': 'APPOINTMENTS',
   };
 
-  const vertical = verticalMap[type];
+  const vertical = verticalMap[type] as Vertical | undefined;
+  const published = vertical
+    ? listListings({ publicOnly: true, vertical, pageSize: 6, sort: 'newest' })
+    : { data: [], total: 0 };
 
   return (
     <>
@@ -119,21 +124,44 @@ export default async function BookingTypePage({ params }: { params: Promise<{ ty
         </div>
       </section>
 
-      {/* Listings Section - Placeholder */}
+      {/* Published listings */}
       <section className="section">
         <div className="container container-wide">
-          <div className="mb-6">
-            <h3>Browse {t.name}</h3>
-            <p className="text-muted">
-              {vertical && `Listings for ${t.name} (${vertical} vertical) will appear here.`}
-            </p>
+          <div className="row-between mb-6">
+            <div>
+              <h3>Browse {t.name}</h3>
+              <p className="text-muted">
+                {published.total > 0
+                  ? `${published.total} published ${t.name.toLowerCase()} listing${published.total === 1 ? '' : 's'} ready to view. Prices and availability are confirmed on the listing page.`
+                  : `No published ${t.name.toLowerCase()} listings yet.`}
+              </p>
+            </div>
+            <Link
+              href={
+                type === 'events' ? '/events'
+                  : type === 'travel' ? '/travel'
+                    : type === 'appointments' ? '/bookings/appointments'
+                      : `/bookings/${type}`
+              }
+              className="btn btn-outline btn-sm"
+            >
+              Open full {t.name.toLowerCase()} marketplace
+            </Link>
           </div>
-          <div className="alert alert-info">
-            <p className="mb-0">
-              <strong>Note:</strong> The listing browser will show real-time availability for {t.name.toLowerCase()} here.
-              You can filter by location, price, capacity, and {t.name.toLowerCase()}-specific features.
-            </p>
-          </div>
+          {published.data.length > 0 ? (
+            <div className="grid grid-3">
+              {published.data.map((listing) => (
+                <ListingCard key={listing.id} listing={listing} />
+              ))}
+            </div>
+          ) : (
+            <div className="card">
+              <p className="mb-0">
+                Published listings appear here as soon as a provider publishes them. If you run a business, you can
+                create a listing from the <Link href="/sell">provider onboarding page</Link>.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -149,7 +177,7 @@ export default async function BookingTypePage({ params }: { params: Promise<{ ty
               {cfg ? (
                 <div className="mt-4">
                   <p className="text-muted text-sm">
-                    <strong>Payment/timing (demo):</strong> {cfg.paymentTiming}
+                    <strong>Payment timing:</strong> {cfg.paymentTiming}
                   </p>
                 </div>
               ) : null}
@@ -185,7 +213,8 @@ export default async function BookingTypePage({ params }: { params: Promise<{ ty
             <div className="card">
               <span className="badge badge-ok mb-3">Guest Visitor</span>
               <p className="text-sm">
-                Discover, check availability and book without an account. Secure booking access by verified contact.
+                Discover listings and check availability. Sign in at checkout so the booking, voucher and messages are
+                stored in your account.
               </p>
             </div>
             <div className="card">
@@ -195,9 +224,9 @@ export default async function BookingTypePage({ params }: { params: Promise<{ ty
               </p>
             </div>
             <div className="card">
-              <span className="badge badge-ok mb-3">Verified {t.words[0]}</span>
+              <span className="badge badge-ok mb-3">{t.words[0]} workspace</span>
               <p className="text-sm">
-                Business workspace: listing wizard, reservations, calendar, tasks, team and finance.
+                Business workspace: listings, inventory, reservations, calendar, check-in, team and finance.
               </p>
             </div>
             <div className="card">
@@ -253,13 +282,6 @@ export default async function BookingTypePage({ params }: { params: Promise<{ ty
               <p>You can proceed with a valid reservation and complete the {f.txn.toLowerCase()}.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Demo Disclosure */}
-      <section className="section section-alt">
-        <div className="container">
-          <DemoDisclosure />
         </div>
       </section>
 

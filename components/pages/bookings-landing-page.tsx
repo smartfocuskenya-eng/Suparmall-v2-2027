@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { BOOKING_TYPES } from '@/lib/booking-types';
 import { FLOWS } from '@/lib/flows';
-import { DemoDisclosure } from '@/components/demo-disclosure';
+import DemoDisclosure from '@/components/demo-disclosure';
 import { useApi } from '@/components/hooks';
 import type { ApiListResponse, Listing } from '@/lib/types';
 
@@ -28,8 +28,8 @@ export function BookingsLandingPage() {
           </p>
           <div className="hero-stats">
             <div><strong>6</strong><span>booking types</span></div>
-            <div><strong>Availability</strong><span>not just listings</span></div>
-            <div><strong>Guest booking</strong><span>no account needed</span></div>
+            <div><strong>Server-priced</strong><span>quotes and totals</span></div>
+            <div><strong>Account checkout</strong><span>bookings and tickets saved</span></div>
           </div>
         </div>
       </section>
@@ -58,12 +58,12 @@ export function BookingsLandingPage() {
             <div className="card">
               <p className="eyebrow">What a guest can do here</p>
               <ul className="mt-4">
-                <li>Browse without signing in</li>
-                <li>Check real-time availability</li>
+                <li>Browse listings without signing in</li>
+                <li>Check availability against live inventory</li>
                 <li>See server-calculated prices</li>
-                <li>Book with verified contact</li>
+                <li>Sign in to create and pay for a booking</li>
                 <li>Track booking status</li>
-                <li>Manage cancellations</li>
+                <li>Manage bookings, tickets and cancellations</li>
               </ul>
             </div>
           </div>
@@ -78,7 +78,7 @@ export function BookingsLandingPage() {
               <p className="eyebrow">Choose what you are reserving</p>
               <h2>Six products. Six flows. One Bookings identity.</h2>
             </div>
-            <span className="badge badge-ok">{bookingItems.length} published listings</span>
+            <span className="badge badge-ok">{bookingItems.length} public listing{bookingItems.length === 1 ? '' : 's'}</span>
           </div>
 
           <div className="grid grid-3">
@@ -120,15 +120,15 @@ export function BookingsLandingPage() {
           <div className="grid grid-3">
             <div className="card">
               <span className="badge badge-ok mb-3">Published</span>
-              <p>The listing is visible. It does not prove the date, slot, seat or ticket tier exists.</p>
+              <p>The listing is publicly visible. It does not by itself mean the date, slot, seat or ticket tier is open.</p>
             </div>
             <div className="card">
               <span className="badge badge-ok mb-3">Available</span>
-              <p>The required inventory exists and the provider has opened it for the requested period.</p>
+              <p>The listing is published and has the required inventory configured for the requested period.</p>
             </div>
             <div className="card">
               <span className="badge badge-ok mb-3">Bookable</span>
-              <p>You can proceed with a valid reservation. If a listing is published but not bookable, the action is disabled and says why.</p>
+              <p>The server quote accepts your dates or options and inventory is available. If it is not bookable, the reason is shown before payment.</p>
             </div>
           </div>
         </div>

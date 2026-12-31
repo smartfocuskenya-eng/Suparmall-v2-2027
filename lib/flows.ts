@@ -15,7 +15,7 @@ export interface Flow {
   pay: string;
   verb: string;
   wait: string;
-  cta: [string, string]; // [label, icon]
+  cta: [string, string];
 }
 
 export const FLOWS: Record<string, Flow> = {
@@ -31,13 +31,14 @@ export const FLOWS: Record<string, Flow> = {
       'Order placed',
       'Seller confirms & packs',
       'Payment held while the order moves',
-      'Delivered & signed for — complete'
+      'Delivered & signed for — complete',
     ],
-    escrow: 'This is a working prototype: no real money moves. In production the order value would be held until you sign for delivery — inspect first, then release.',
+    escrow:
+      'This is a working prototype: no real money moves. In production the order value would be held until you sign for delivery — inspect first, then release.',
     pay: 'Pay in full — delivery protection applies',
     verb: 'Order placed',
     wait: 'waiting for the Seller to confirm & pack',
-    cta: ['Add to cart', 'cart'],
+    cta: ['Add to cart', 'i-cart'],
   },
   serv: {
     biz: 'Service Provider',
@@ -51,13 +52,14 @@ export const FLOWS: Record<string, Flow> = {
       'Guest enquiry sent',
       'Provider quotes & proposes a visit window',
       'You accept the quote',
-      'Work completed & signed off by you'
+      'Work completed & signed off by you',
     ],
-    escrow: 'This is a working prototype: no real money moves. In production a deposit would be held until you sign off the finished job, with the balance due on completion.',
+    escrow:
+      'This is a working prototype: no real money moves. In production a deposit would be held until you sign off the finished job, with the balance due on completion.',
     pay: 'Quote first · deposit only after you accept',
     verb: 'Quote requested',
     wait: 'waiting for the Service Provider to quote & schedule',
-    cta: ['Request a quote', 'message'],
+    cta: ['Request a quote', 'i-msg'],
   },
   health: {
     biz: 'Provider',
@@ -71,13 +73,14 @@ export const FLOWS: Record<string, Flow> = {
       'Provider confirms or accepts',
       'Reminder / attend (reschedule checks new slot)',
       'Attend — marked attended/no-show',
-      'Service completed — can review'
+      'Service completed — can review',
     ],
-    escrow: 'Demo only: no real money moves. Nothing is charged before confirmation where pay-at-visit applies. Slots/staff/resources cannot be double-booked in production.',
+    escrow:
+      'Demo only: no real money moves. Nothing is charged before confirmation where pay-at-visit applies. Slots/staff/resources cannot be double-booked in production.',
     pay: 'Pay at the visit where allowed — nothing before confirmation',
     verb: 'Appointment requested',
     wait: 'waiting for the Provider to confirm your slot and staff member',
-    cta: ['Request appointment', 'clock'],
+    cta: ['Request appointment', 'i-clock'],
   },
   stay: {
     biz: 'Host',
@@ -91,13 +94,14 @@ export const FLOWS: Record<string, Flow> = {
       'Host confirms / instant confirmation',
       'Host prepares accommodation',
       'Check in',
-      'Check out — booking complete'
+      'Check out — booking complete',
     ],
-    escrow: 'Demo only: no real money moves. In production, deposit or full payment (Host-set) is handled per policy; availability is per room/unit per night and two guests cannot hold the same unit on the same night.',
+    escrow:
+      'Demo only: no real money moves. In production, deposit or full payment (Host-set) is handled per policy; availability is per room/unit per night and two guests cannot hold the same unit on the same night.',
     pay: 'Deposit or full payment — Host sets the rule',
     verb: 'Stay booking requested',
     wait: 'waiting for the Host to confirm your dates',
-    cta: ['Request stay booking', 'calendar'],
+    cta: ['Request stay booking', 'i-cal'],
   },
   venue: {
     biz: 'Host',
@@ -111,13 +115,14 @@ export const FLOWS: Record<string, Flow> = {
       'Host confirms / instant confirmation',
       'Host prepares & confirms setup',
       'Hand over space — hire runs',
-      'Complete hire — damage deposit settled'
+      'Complete hire — damage deposit settled',
     ],
-    escrow: 'Demo only: no real money moves. In production, 50% deposit locks the date (balance before event) and setup/cleanup/buffer time prevents overlapping reservations.',
+    escrow:
+      'Demo only: no real money moves. In production, 50% deposit locks the date (balance before event) and setup/cleanup/buffer time prevents overlapping reservations.',
     pay: '50% deposit locks the date · balance before the event',
     verb: 'Venue booking requested',
     wait: 'waiting for the Host to confirm the date and slot',
-    cta: ['Request venue booking', 'calendar'],
+    cta: ['Request venue booking', 'i-cal'],
   },
   vehicle: {
     biz: 'Fleet owner',
@@ -131,13 +136,14 @@ export const FLOWS: Record<string, Flow> = {
       'Fleet owner confirms / instant confirmation',
       'Pickup — documents verified, condition recorded',
       'Vehicle in use',
-      'Return — condition recorded, hold released/deducted'
+      'Return — condition recorded, hold released/deducted',
     ],
-    escrow: 'Demo only: no real money moves. In production, deposit plus refundable security hold is recorded; availability is per individual vehicle and overlapping dates are rejected.',
+    escrow:
+      'Demo only: no real money moves. In production, deposit plus refundable security hold is recorded; availability is per individual vehicle and overlapping dates are rejected.',
     pay: 'Deposit + refundable security hold',
     verb: 'Vehicle reservation requested',
     wait: 'waiting for the Fleet owner to confirm pickup',
-    cta: ['Reserve this vehicle', 'calendar'],
+    cta: ['Reserve this vehicle', 'i-cal'],
   },
   travel: {
     biz: 'Agency',
@@ -151,13 +157,14 @@ export const FLOWS: Record<string, Flow> = {
       'Agency confirms / instant confirmation',
       'Pre-departure details',
       'Depart — participants confirmed',
-      'Trip complete'
+      'Trip complete',
     ],
-    escrow: 'Demo only: no real money moves. In production, deposit/full follows Agency terms (balance before departure). Seats are per departure; a full departure cannot be booked.',
+    escrow:
+      'Demo only: no real money moves. In production, deposit/full follows Agency terms (balance before departure). Seats are per departure; a full departure cannot be booked.',
     pay: 'Deposit or full — balance before departure as set by Agency',
     verb: 'Trip seats requested',
     wait: 'waiting for the Agency to confirm the departure',
-    cta: ['Reserve trip seats', 'calendar'],
+    cta: ['Reserve trip seats', 'i-cal'],
   },
   event: {
     biz: 'Organiser',
@@ -171,13 +178,14 @@ export const FLOWS: Record<string, Flow> = {
       'QR tickets issued (one per ticket)',
       'Ready for gate',
       'Gate — QR scanned (accepted once)',
-      'Event attended — complete'
+      'Event attended — complete',
     ],
-    escrow: 'Demo only: no real money moves. In production, full payment is taken at purchase, stock is held while paying, and QR tickets issue after confirmation. Each ticket is valid for one check-in only.',
+    escrow:
+      'Demo only: no real money moves. In production, full payment is taken at purchase, stock is held while paying, and QR tickets issue after confirmation. Each ticket is valid for one check-in only.',
     pay: 'Full payment at purchase · QR issued after confirmation',
     verb: 'Tickets requested',
     wait: 'issuing your QR tickets (demo)',
-    cta: ['Get tickets', 'ticket'],
+    cta: ['Get tickets', 'i-ticket'],
   },
   estate: {
     biz: 'Agent',
@@ -191,13 +199,14 @@ export const FLOWS: Record<string, Flow> = {
       'Viewing requested',
       'Agent confirms the viewing',
       'You meet the Agent and inspect',
-      'Offer & follow-up — no platform payment at this stage'
+      'Offer & follow-up — no platform payment at this stage',
     ],
-    escrow: 'No payment is taken to enquire or view. In production a deposit would only move after a written offer, and would be held until transfer and handover.',
+    escrow:
+      'No payment is taken to enquire or view. In production a deposit would only move after a written offer, and would be held until transfer and handover.',
     pay: 'No payment at enquiry — deposit only after a written offer',
     verb: 'Viewing requested',
     wait: 'waiting for the Agent to confirm the viewing',
-    cta: ['Request viewing / details', 'eye'],
+    cta: ['Request viewing / details', 'i-eye'],
   },
   jobs: {
     biz: 'Professional',
@@ -211,13 +220,14 @@ export const FLOWS: Record<string, Flow> = {
       'Proposal requested',
       'Professional scopes the work & quotes',
       'Milestones agreed',
-      'Work delivered & approved — complete'
+      'Work delivered & approved — complete',
     ],
-    escrow: 'This is a working prototype: no real money moves. In production milestone funding would be held until each delivery is approved, with release per milestone.',
+    escrow:
+      'This is a working prototype: no real money moves. In production milestone funding would be held until each delivery is approved, with release per milestone.',
     pay: 'Milestone funding — release per approved delivery',
     verb: 'Proposal requested',
     wait: 'waiting for the Professional to reply with a proposal',
-    cta: ['Request a proposal', 'briefcase'],
+    cta: ['Request a proposal', 'i-case'],
   },
   classifieds: {
     biz: 'Advertiser',
@@ -231,13 +241,14 @@ export const FLOWS: Record<string, Flow> = {
       'Guest enquiry sent',
       'Advertiser replies',
       'You inspect the item',
-      'Agree & collect — paid directly to the Advertiser'
+      'Agree & collect — paid directly to the Advertiser',
     ],
-    escrow: 'Classifieds do not use platform escrow. Inspect the item, agree the price and pay the Advertiser directly. Never send a deposit to someone you have not verified.',
+    escrow:
+      'Classifieds do not use platform escrow. Inspect the item, agree the price and pay the Advertiser directly. Never send a deposit to someone you have not verified.',
     pay: 'No platform payment — inspect first, pay the Advertiser directly',
     verb: 'Enquiry sent',
     wait: 'waiting for the Advertiser to reply',
-    cta: ['Contact advertiser', 'message'],
+    cta: ['Contact advertiser', 'i-msg'],
   },
 };
 

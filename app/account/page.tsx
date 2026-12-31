@@ -1,5 +1,7 @@
-import { AccountPage } from '@/components/pages/account-page';
+import { AccountOverviewPage } from '@/components/pages/account-pages';
+
+export const metadata = { title: 'My account' };
 
 export default function Page() {
-  return <AccountPage />;
+  return <AccountOverviewPage />;
 }

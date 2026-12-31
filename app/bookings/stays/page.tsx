@@ -1,5 +1,7 @@
-import { VerticalListingsPage } from '@/components/pages/vertical-listings-page';
+import { StaysStorefrontPage } from '@/components/pages/listings-pages';
+
+export const metadata = { title: 'Stays' };
 
 export default function Page() {
-  return <VerticalListingsPage vertical="STAYS" />;
+  return <StaysStorefrontPage />;
 }

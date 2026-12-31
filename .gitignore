@@ -20,7 +20,9 @@
 !.env.example
 *.pem
 
-# logs
+# local reference / logs
+/temp-reference/
+/build.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

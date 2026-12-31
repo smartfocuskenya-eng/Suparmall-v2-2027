@@ -1,194 +1,51 @@
-# Booking System Integration - Progress Report
+# Booking System Integration — Progress Report
 
-## Session Summary
-Full integration of the complete booking system from reference ZIP into Suparmall V2 platform.
+**Last Updated:** December 31, 2026
 
-## ✅ Phase 1 Complete: CSS & Utilities (100%)
+## Summary
 
-### Utilities Created (`lib/`)
-1. **`lib/format.ts`** - Currency formatting utilities
-   - `fmt()` - Format KES currency with proper locale
-   - `fmtShort()` - Short format (1K, 1M)
-   - `makeRef()` - Generate booking references
-   - `stars()` - Star rating display
-   
-2. **`lib/reviews.ts`** - Review system
-   - `REVIEW_POOL` - Realistic demo reviews with guest/registered mix
-   - TypeScript interfaces for Review types
-   
-3. **`lib/booking-demo.ts`** - QR & Demo System (~400 lines)
-   - **QR Code Generation**
-     - `qrPayload()` - Generate QR data strings
-     - `qrImageUrl()` - QR API URLs
-     - `parseQrPayload()` - Parse scanned QR codes
-   
-   - **Event Tickets**
-     - `issueEventTickets()` - Generate scannable tickets
-     - `getTicketByToken()` - Retrieve ticket
-     - `checkInTicket()` - Check-in with duplicate prevention
-     - `ticketStatus()` - Check if used/valid
-   
-   - **Booking Passes** (Stays/Venues/Vehicles/etc)
-     - `issueBookingPass()` - Generate booking passes
-     - `getPassByToken()` - Retrieve pass
-     - `checkInPass()` - Check-in with validation
-     - `passStatus()` - Check pass state
-   
-   - **State Management**
-     - `saveBookingState()` - Persist booking state
-     - `getBookingState()` - Retrieve booking state
-     - LocalStorage-based demo persistence
+The booking integration is now complete for this build. The app uses the real Next.js App Router routes, the real SQLite-backed API, and the server-authoritative `BookingWidget` on listing detail. Earlier reference-demo artifacts were not used for live booking claims.
 
-### CSS Integration (`app/globals.css`)
-Merged 2000+ lines of complete booking CSS styles with current design system:
+## Completed
 
-#### New Booking Styles Added:
-- **QR Code & Tickets** - `.qr-ticket`, `.qr-code-container`
-- **Provider Cards** - `.provider-card`, `.provider-avatar`, `.consistency-badges`
-- **Reviews** - `.review-card`, `.review-avatar`, `.review-guest-tag`, `.review-rec-tag`
-- **Booking Forms** - `.booking-form`, `.form-section`, `.tier-selection`
-- **Price Breakdown** - `.price-breakdown-card`, `.price-line`, `.price-total`
-- **Escrow Notice** - `.escrow-notice` with shield icon
-- **Steppers** - `.booking-stepper`, `.stepper-item`, `.stepper-number`
-- **Lifecycle Flow** - `.lifecycle-flow`, `.lifecycle-step`, animated progress
-- **Quantity Selector** - `.quantity-selector` with +/- buttons
-- **Demo Banners** - `.demo-banner` for prototype disclosure
-- **Success Animations** - `.success-check` with SVG animation
-- **Toast Notifications** - `.toast-notification` for feedback
-- **Responsive Design** - Mobile-optimized booking components
+### Phase 1 — Utilities and styling
+- `lib/format.ts`, `lib/booking-demo.ts`, `lib/booking-types.ts`, `lib/flows.ts`, `lib/booking-flow-config.ts` are TypeScript-valid and imported where used.
+- Booking styles are present in `app/globals.css`.
 
-## 🚧 Phase 2 In Progress: Core Components (40%)
+### Phase 2 — Core booking experience
+- `components/listing-detail.tsx` rewritten to render real listing data (gallery, description, attributes, policies, provider) and embed the real `BookingWidget` from `components/booking-widgets.tsx`.
+- Fake reviews/ratings and the demo quick-booking modal were removed. The reviews section honestly says no reviews are published until collected from completed bookings.
+- `components/pages/listing-detail-page.tsx` fetches `ListingWithInventory`.
+- `app/bookings/[type]/page.tsx` renders real published listings via `listListings({ publicOnly: true, vertical })` instead of a placeholder.
+- `BookingsLandingPage` and booking type pages no longer claim guest checkout without an account; checkout requires sign-in so bookings, vouchers and messages are attached to the account.
+- Storefront listing cards link to `/listing/[id]` (single working detail route) rather than per-vertical detail paths that did not exist.
 
-### Components Created
-1. **`components/listing-detail.tsx`** - Main listing detail page
-   - Full listing display with gallery
-   - Provider cards with consistency badges
-   - Review section with guest/registered mix
-   - Booking sidebar with escrow notice
-   - Price breakdown
-   - Quick booking modal (simplified)
-   - Demo disclosure banner
-   
-2. **Updated `components/pages/listing-detail-page.tsx`**
-   - Integrated with new ListingDetail component
-   - Proper error handling and loading states
+### Booking flow routes wired
+- `/booking/checkout/[id]` → `CheckoutPage`
+- `/booking/payment/[id]` → `PaymentPage`
+- `/booking/confirmation/[reference]` → `ConfirmationPage`
+- `/booking/[id]` redirects to `/booking/checkout/[id]`
 
-### Status
-- ✅ Basic structure working
-- ✅ CSS styles applied
-- ✅ TypeScript types correct
-- ⚠️ Build memory issue encountered (needs resolution)
-- 🔄 Full BookingExperience component pending
+### Workspace routes wired
+- Account: overview, bookings, booking detail, payments, refunds, vouchers, messages, message thread, orders.
+- Provider: dashboard, businesses, listings/editor, inventory choosers, bookings/calendar/detail, check-in, customers, messages, finance, staff/team.
+- Agent: overview/dashboard, bookings, customers, commissions, reports.
+- Admin: built `components/pages/admin-pages.tsx` and wired the full `ADMIN_NAV`; live overview, listings/review queue with real review actions, bookings, users/customers, payments/reconciliation, refunds, commissions, payouts, coupons, promotions, notifications, integrations, audit, settings, events audit, listings reconciliation, plus `platform_records` registers and honest placeholders where no backend exists.
+- Personal workspace: built `components/pages/workspace-pages.tsx` and wired `/workspace` plus records modules and honest reports/notifications pages.
 
-## 📋 Remaining Work
+### Route audit
+- `node scripts/route-audit.mjs` reports **0 missing internal links**.
+- Route files generated by `scripts/gen-routes.mjs` and `scripts/gen-admin-workspace-routes.mjs`.
 
-### Phase 2: Core Components (60% remaining)
-- [ ] Fix build memory issue
-- [ ] Convert `BookingExperience.jsx` to TypeScript (800+ lines)
-- [ ] Convert `QrTicket.jsx` to TypeScript
-- [ ] Add booking type-specific forms (stays, venues, vehicles, etc.)
-- [ ] Integrate real booking flow steppers
+## Verification
 
-### Phase 3: Enhanced Features
-- [ ] Calendar/availability components
-- [ ] Multi-step booking wizards
-- [ ] Payment simulation flows
-- [ ] Check-in scanner interface
+- `npx tsc --noEmit --incremental false` — passed.
+- `npx vitest run` — **33 / 33 tests passed**, including the end-to-end booking/payment/check-in flow.
+- `npm run build` — compiled successfully.
+- Live production server smoke test (`node scripts/smoke-http.mjs` against `http://localhost:3000`) — all pages and authorised APIs passed, including customer, host and admin sign-in.
 
-### Phase 4: Testing & Polish
-- [ ] Test all 6 booking types end-to-end
-- [ ] Verify QR code generation/scanning
-- [ ] Review flow completeness
-- [ ] Mobile responsive testing
+## Remaining honest limitations
 
-### Phase 5: Documentation & Deployment
-- [ ] Comprehensive README
-- [ ] API documentation
-- [ ] Component usage examples
-- [ ] Deploy and test live
-
-## 🏗️ Architecture Decisions
-
-### Why TypeScript Conversion?
-- Type safety prevents booking flow errors
-- Better IDE support for complex forms
-- Easier maintenance and refactoring
-- Catches bugs at compile-time
-
-### Why Merge CSS vs Separate?
-- Single source of truth
-- Prevents style conflicts
-- Better performance (one CSS file)
-- Easier to maintain design system
-
-### Why lib/booking-demo.ts?
-- Centralizes all QR/demo logic
-- Reusable across booking types
-- Easy to swap for real backend later
-- Clear separation of concerns
-
-## 📊 Statistics
-
-### Files Created/Modified
-- **New Files**: 4 (format.ts, reviews.ts, booking-demo.ts, listing-detail.tsx)
-- **Modified Files**: 2 (globals.css, listing-detail-page.tsx)
-- **Total Lines Added**: ~3000+
-  - CSS: ~600 lines
-  - TypeScript Utils: ~400 lines
-  - Components: ~300 lines
-  - Planning Docs: ~1700 lines
-
-### Test Status
-- ✅ All 33 tests passing before component integration
-- ⚠️ Build issue to resolve before final test run
-
-## 🎯 Next Session Priority
-
-1. **Fix build memory issue**
-   - Investigate heap size requirements
-   - Check for circular dependencies
-   - Optimize component imports
-
-2. **Complete BookingExperience component**
-   - This is the CRITICAL 800-line component
-   - Handles all booking types
-   - Full form flows with validation
-
-3. **Test integration**
-   - Build successfully
-   - Run all tests
-   - Manual smoke test
-
-4. **Push to GitHub**
-   - Clean commit message
-   - Update main README
-   - Tag release
-
-## 💡 Key Learnings
-
-1. **Reference ZIP Quality**: The reference code is production-ready with complete flows
-2. **Type Safety Value**: TypeScript caught multiple field name mismatches early
-3. **CSS Complexity**: 2000+ lines of booking CSS shows the depth of the full system
-4. **QR System**: Sophisticated ticket/pass system with check-in validation
-5. **Demo Quality**: Review pool, consistency badges, escrow notices create realistic UX
-
-## 🔗 Related Documents
-
-- `BOOKING-INTEGRATION-TRACKER.md` - Detailed phase-by-phase plan
-- `NEXT-STEPS-BOOKING-INTEGRATION.md` - Gap analysis
-- `lib/booking-types.ts` - 6 booking type configs
-- `lib/booking-flow-config.ts` - Detailed flow configurations
-
-## 📝 Notes
-
-- Reference code location: `extracted-reference/suparmall-frontend-main/`
-- All utilities follow current project patterns
-- CSS merged without breaking existing styles
-- Build was successful until component complexity increase
-- Memory issue likely due to large reference extraction + new components
-
----
-
-**Last Updated**: Current Session  
-**Status**: Phase 1 Complete, Phase 2 40% Complete  
-**Next Milestone**: Complete BookingExperience component integration
+- Real payment, messaging and email/SMS providers require credentials; unconfigured providers fail/report honestly.
+- Dedicated admin pages for monitoring, report builder, plugins, security, provider/business CRM, scanner, tickets, departures, marketplace/category editing and integration logs are honest "not implemented in this build" screens with links to working alternatives.
+- No fake reviews, ratings, padded stats or simulated delivery claims are shown as real.

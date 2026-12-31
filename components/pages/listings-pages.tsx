@@ -18,12 +18,12 @@ import { Alert, Badge, Empty, ErrorBox, Loading, Pagination, StatusBadge } from 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const DETAIL_BASE: Record<Vertical, string> = {
-  STAYS: '/bookings/stays',
-  VENUES: '/bookings/venues',
-  VEHICLE_HIRE: '/bookings/vehicle-hire',
-  APPOINTMENTS: '/bookings/appointments',
-  TRAVEL: '/travel/tours',
-  EVENTS: '/events',
+  STAYS: '/listing',
+  VENUES: '/listing',
+  VEHICLE_HIRE: '/listing',
+  APPOINTMENTS: '/listing',
+  TRAVEL: '/listing',
+  EVENTS: '/listing',
 };
 
 function Storefront({

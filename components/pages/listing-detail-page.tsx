@@ -3,11 +3,11 @@
 import { useApi } from '@/components/hooks';
 import { ErrorBox, LoadingSpinner } from '@/components/ui';
 import ListingDetail from '@/components/listing-detail';
-import type { Listing } from '@/lib/types';
+import type { ListingWithInventory } from '@/lib/types';
 import Link from 'next/link';
 
 export function ListingDetailPage({ id }: { id: string }) {
-  const { data: listing, loading, error, reload } = useApi<Listing>(`/api/v1/listings/${id}`);
+  const { data: listing, loading, error, reload } = useApi<ListingWithInventory>(`/api/v1/listings/${id}`);
 
   if (loading) {
     return (
